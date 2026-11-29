@@ -9,6 +9,20 @@ if (process.platform === "win32" || process.platform === "darwin") {
   );
 }
 if (process.platform === "linux") {
+  // В Game Mode на Steam Deck Steam выставляет GTK_IM_MODULE=Steam для своей
+  // экранной клавиатуры. Chromium тогда получает символ с физической
+  // клавиатуры дважды: как обычное нажатие и как commit от IM-модуля Steam,
+  // из-за чего ввод в текстовых полях удваивается. Убираем переменную до
+  // инициализации GTK — для ввода с геймпада у Lampa есть своя клавиатура.
+  for (const name of ["GTK_IM_MODULE", "QT_IM_MODULE"]) {
+    if (process.env[name]?.toLowerCase() === "steam") {
+      console.log(
+        `⌨️ Отключаем ${name}=${process.env[name]} (Steam Game Mode)`,
+      );
+      delete process.env[name];
+    }
+  }
+
   app.commandLine.appendSwitch("disable-gpu-sandbox");
   app.commandLine.appendSwitch(
     "enable-features",
