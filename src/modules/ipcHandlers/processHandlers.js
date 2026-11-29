@@ -3,6 +3,7 @@ const { existsSync } = require("fs");
 const { spawn } = require("child_process");
 const which = require("which");
 const path = require("path");
+const { FLATPAK_PLAYER_IDS, getFlatpakPaths } = require("../utils/flatpak");
 
 const WHITELIST = {
   // Имена команд без расширения (кросс-платформенные)
@@ -37,8 +38,15 @@ const WHITELIST = {
     "zplayer",
   ]),
 
-  // Конкретные пути к файлам (можно указывать с расширением или без)
-  paths: new Set([]),
+  // Конкретные пути к файлам (можно указывать с расширением или без).
+  // Flatpak-плееры запускаются через экспортированные скрипты с именем
+  // app ID (например, org.videolan.VLC), поэтому проверка по имени команды
+  // для них не срабатывает.
+  paths: new Set(
+    process.platform === "linux"
+      ? FLATPAK_PLAYER_IDS.flatMap((appId) => getFlatpakPaths(appId))
+      : [],
+  ),
 
   // Директории, из которых разрешен запуск любых файлов
   allowedDirectories: new Set([]),
