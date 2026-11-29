@@ -2,6 +2,7 @@
 const { existsSync } = require("fs");
 const path = require("path");
 const store = require("./storeManager");
+const { getFlatpakPaths } = require("./utils/flatpak");
 
 // Список поддерживаемых плееров
 const PLAYERS = {
@@ -29,7 +30,13 @@ const PLAYERS = {
         paths: ["/Applications/VLC.app/Contents/MacOS/VLC"],
       },
       linux: {
-        paths: ["/usr/bin/vlc", "/usr/local/bin/vlc", "/snap/bin/vlc"],
+        paths: [
+          "/usr/bin/vlc",
+          "/usr/local/bin/vlc",
+          "/snap/bin/vlc",
+          // Flatpak (системный и пользовательский)
+          ...getFlatpakPaths("org.videolan.VLC"),
+        ],
       },
     },
   },
@@ -131,7 +138,13 @@ const PLAYERS = {
       },
       darwin: { paths: [] },
       linux: {
-        paths: ["/usr/bin/mpc-qt", "/usr/local/bin/mpc-qt", "/snap/bin/mpc-qt"],
+        paths: [
+          "/usr/bin/mpc-qt",
+          "/usr/local/bin/mpc-qt",
+          "/snap/bin/mpc-qt",
+          // Flatpak (системный и пользовательский)
+          ...getFlatpakPaths("io.github.mpc_qt.mpc-qt"),
+        ],
       },
     },
   },
@@ -180,11 +193,7 @@ const PLAYERS = {
           // Snap
           "/snap/bin/mpv",
           // Flatpak (системный и пользовательский)
-          "/var/lib/flatpak/exports/bin/io.mpv.Mpv",
-          path.join(
-            process.env.HOME || "/home/user",
-            ".local/share/flatpak/exports/bin/io.mpv.Mpv",
-          ),
+          ...getFlatpakPaths("io.mpv.Mpv"),
           // Homebrew на Linux
           "/home/linuxbrew/.linuxbrew/bin/mpv",
         ],
