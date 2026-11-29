@@ -628,6 +628,11 @@
         en: "Open/close menu",
         uk: "Відкрити / закрити меню",
       },
+      hotkey_settings: {
+        ru: "Открыть/закрыть настройки",
+        en: "Open/close settings",
+        uk: "Відкрити / закрити налаштування",
+      },
 
       app_error: {
         ru: "Ошибка",
@@ -2643,6 +2648,7 @@
           fallback: "back",
         }, // View / Share
         9: { key: "m", code: "KeyM", keyCode: 77 }, // Menu / Options
+        11: { key: "t", code: "KeyT", keyCode: 84 }, // R3 (right stick click) — настройки
         12: { key: "ArrowUp", code: "ArrowUp", keyCode: 38, repeat: true },
         13: { key: "ArrowDown", code: "ArrowDown", keyCode: 40, repeat: true },
         14: { key: "ArrowLeft", code: "ArrowLeft", keyCode: 37, repeat: true },
@@ -2967,6 +2973,53 @@
         },
         {
           description: Lampa.Lang.translate("hotkey_menu"),
+        },
+      )
+      // открытие настроек (R3 на геймпаде отправляет эту же клавишу)
+      .on(
+        "keyt",
+        () => {
+          if (document.body.classList.contains("settings--open")) {
+            // Закрываем только если фокус в самих настройках, а не, например,
+            // в открытом внутри них списке выбора
+            const name = Lampa.Controller.enabled().name;
+            if (name !== "settings" && name !== "settings_component") return;
+
+            // Из вложенного раздела сначала возвращаемся в главный экран
+            // настроек: только его обработчик "назад" закрывает их целиком
+            if (name === "settings_component") {
+              Lampa.Controller.toggle("settings");
+            }
+            Lampa.Controller.back();
+            return;
+          }
+
+          // Нажимаем иконку настроек в шапке, а не открываем настройки
+          // напрямую, чтобы сработала проверка родительского контроля
+          const button = document.querySelector(".head .open--settings");
+          if (button) $(button).trigger("hover:enter");
+        },
+        {
+          description: Lampa.Lang.translate("hotkey_settings"),
+          preventDefault: true,
+          condition: (event) => {
+            const active = document.activeElement;
+            const textInputActive =
+              active &&
+              (active.matches("input, textarea, select") ||
+                active.isContentEditable);
+
+            return !(
+              event.repeat ||
+              textInputActive ||
+              document.body.classList.contains("search--open") ||
+              document.body.classList.contains("keyboard-input--visible") ||
+              window.Lampa?.Player?.opened?.() ||
+              !!document.body.querySelector(
+                "div.modal, .simple-keyboard, [contenteditable='true']",
+              )
+            );
+          },
         },
       );
   }
