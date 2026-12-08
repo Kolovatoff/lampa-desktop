@@ -2908,6 +2908,167 @@
     }
   }
 
+  // F/Escape inside the internal player control the real Electron window,
+  // not the HTML5 fullscreen API. The current state is cached because Escape
+  // has to be handled synchronously, before Lampa's own player close handler.
+  const FULLSCREEN_TOGGLE_COOLDOWN = 300;
+
+  let windowFullscreenState = false;
+  let pendingWindowFullscreen = null;
+  let lastFullscreenToggleAt = 0;
+
+  function isTextInputActive() {
+    const active = document.activeElement;
+    return Boolean(
+      active &&
+      (active.matches("input, textarea, select") || active.isContentEditable),
+    );
+  }
+
+  // Lampa keeps <div class="player"> mounted while the internal player is
+  // open and creates <video class="player-video"> inside it. The control
+  // panel hides while the mouse is idle, so it must not be used here.
+  function isInternalPlayerOpen() {
+    const player = document.querySelector(".player");
+    if (!player || !player.isConnected) return false;
+    if (!player.querySelector("video, .player-video")) return false;
+    return player.getClientRects().length > 0;
+  }
+
+  function isWindowFullscreen() {
+    return pendingWindowFullscreen !== null
+      ? pendingWindowFullscreen
+      : windowFullscreenState;
+  }
+
+  async function applyWindowFullscreen(enabled) {
+    const target = Boolean(enabled);
+
+    pendingWindowFullscreen = target;
+
+    try {
+      const actual = await window.electronAPI.setWindowFullscreen(target);
+
+      // The enter/leave-full-screen event is authoritative. If it already
+      // arrived while the IPC call was in flight, it cleared the pending flag
+      // and updated the cached state, so the immediate isFullScreen() result
+      // must not overwrite it.
+      if (pendingWindowFullscreen === target && typeof actual === "boolean") {
+        windowFullscreenState = actual;
+      }
+
+      // The fullscreen events clear this flag; the timeout is only a
+      // fallback for the cases when the event is not delivered.
+      setTimeout(function () {
+        if (pendingWindowFullscreen === target) pendingWindowFullscreen = null;
+      }, 600);
+    } catch (error) {
+      console.error(
+        "[LampaDesktop] Не удалось изменить полноэкранный режим:",
+        error,
+      );
+      pendingWindowFullscreen = null;
+
+      try {
+        const actual = await window.electronAPI.getWindowFullscreen();
+        if (typeof actual === "boolean") windowFullscreenState = actual;
+      } catch (syncError) {
+        console.error(
+          "[LampaDesktop] Не удалось получить полноэкранный режим:",
+          syncError,
+        );
+      }
+    }
+  }
+
+  async function toggleWindowFullscreen() {
+    const now = Date.now();
+    if (now - lastFullscreenToggleAt < FULLSCREEN_TOGGLE_COOLDOWN) return;
+    lastFullscreenToggleAt = now;
+
+    await applyWindowFullscreen(!isWindowFullscreen());
+  }
+
+  function handleFullscreenKeyDown(event) {
+    if (!event.isTrusted) return;
+    if (isTextInputActive()) return;
+
+    // event.code is layout independent: "KeyF" is both latin F and russian А.
+    if (event.code === "KeyF") {
+      // Modifier combinations (Alt+F4 and similar) belong to the system.
+      if (event.ctrlKey || event.altKey || event.metaKey || event.shiftKey) {
+        return;
+      }
+
+      // Swallow F even outside the player: otherwise Lampa's own fullscreen
+      // handling would still switch the window on catalog/menu screens.
+      event.preventDefault();
+      event.stopImmediatePropagation();
+
+      if (event.repeat || !isInternalPlayerOpen()) return;
+
+      toggleWindowFullscreen();
+      return;
+    }
+
+    if (event.code === "Escape") {
+      if (!isInternalPlayerOpen()) return;
+      if (!isWindowFullscreen()) return;
+
+      // Must be synchronous: if Lampa's handler runs first it closes the
+      // player instead of only leaving fullscreen.
+      event.preventDefault();
+      event.stopImmediatePropagation();
+
+      if (event.repeat) return;
+
+      applyWindowFullscreen(false);
+    }
+  }
+
+  function setupWindowFullscreenHotkeys() {
+    if (window.__lampaWindowFullscreenKeys) return;
+
+    const unsubscribe = window.electronAPI.onWindowFullscreenChanged(
+      (isFullscreen) => {
+        windowFullscreenState = Boolean(isFullscreen);
+        pendingWindowFullscreen = null;
+      },
+    );
+
+    window.addEventListener("keydown", handleFullscreenKeyDown, true);
+
+    window.__lampaWindowFullscreenKeys = {
+      destroy: function () {
+        window.removeEventListener("keydown", handleFullscreenKeyDown, true);
+
+        if (typeof unsubscribe === "function") unsubscribe();
+
+        window.__lampaWindowFullscreenKeys = null;
+      },
+    };
+
+    window.electronAPI
+      .getWindowFullscreen()
+      .then((isFullscreen) => {
+        // Do not let a slow initial request overwrite a state that has
+        // already been changed by the user.
+        if (
+          lastFullscreenToggleAt === 0 &&
+          pendingWindowFullscreen === null &&
+          typeof isFullscreen === "boolean"
+        ) {
+          windowFullscreenState = isFullscreen;
+        }
+      })
+      .catch((error) => {
+        console.error(
+          "[LampaDesktop] Не удалось получить полноэкранный режим:",
+          error,
+        );
+      });
+  }
+
   function initInputManager() {
     const input = new InputManager({
       hideOnKeyPress: true,
@@ -2943,15 +3104,6 @@
               )
             );
           },
-        },
-      )
-      .on(
-        "keyf",
-        () => {
-          Lampa.Utils.toggleFullscreen();
-        },
-        {
-          description: Lampa.Lang.translate("hotkey_fullscreen"),
         },
       )
       .on(
@@ -3042,6 +3194,7 @@
     addQuitButton(); // Кнопка выхода в шапке
     addAppSettings(); // Настройки приложения внутри лампы
     initInputManager();
+    setupWindowFullscreenHotkeys(); // F/Escape для полноэкранного режима окна
   }
 
   if (!window.plugin_app_ready) {
