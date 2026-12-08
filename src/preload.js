@@ -62,6 +62,21 @@ contextBridge.exposeInMainWorld("electronAPI", {
   toggleFullscreen: () => ipcRenderer.send("toggle-fullscreen"),
   getFullscreenMode: () => ipcRenderer.invoke("get-fullscreen-mode"),
   setFullscreenMode: (mode) => ipcRenderer.invoke("set-fullscreen-mode", mode),
+
+  // Полноэкранный режим окна Electron
+  getWindowFullscreen: () => ipcRenderer.invoke("get-window-fullscreen"),
+  setWindowFullscreen: (enabled) =>
+    ipcRenderer.invoke("set-window-fullscreen", Boolean(enabled)),
+  onWindowFullscreenChanged: (callback) => {
+    const subscription = (event, isFullscreen) => callback(isFullscreen);
+    ipcRenderer.on("window-fullscreen-changed", subscription);
+
+    // Возвращаем функцию для отписки
+    return () => {
+      ipcRenderer.removeListener("window-fullscreen-changed", subscription);
+    };
+  },
+
   loadUrl: (url) => ipcRenderer.send("load-url", url),
   getAppVersion: async () => {
     return await ipcRenderer.invoke("get-app-version");
