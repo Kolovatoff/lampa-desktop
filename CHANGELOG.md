@@ -2,6 +2,21 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [1.9.0](https://github.com/Kolovatoff/lampa-desktop/compare/v1.8.0...v1.9.0) (2026-12-15)
+
+### ✨ Новые возможности
+
+- **hotkeys:** открытие настроек по клавише T на клавиатуре или R3 на геймпаде при помощи @valentin-kudin [#24](https://github.com/Kolovatoff/lampa-desktop/pull/24) ([668ba9c](https://github.com/Kolovatoff/lampa-desktop/commit/668ba9c006d43088f52a3e37082ad00d4c454715))
+
+### ♻️ Рефакторинг
+
+-  поиск и запуск Flatpak-плееров на Linux при помощи @valentin-kudin [#17](https://github.com/Kolovatoff/lampa-desktop/pull/21) ([a77311e](https://github.com/Kolovatoff/lampa-desktop/commit/a77311e23015f19d11befafd57a8a8f34d0b9032))
+- **window:** переключение в полноэкранный режим с помощью F/Esc во всём приложении при помощи @IvanyukStas [#26](https://github.com/Kolovatoff/lampa-desktop/pull/26) ([f955aaa](https://github.com/Kolovatoff/lampa-desktop/commit/f955aaabfefa38336722b4b1a7b876852f334f3b))
+
+### 🐛 Исправления
+
+- **linux:** отключен IM-модуль Steam, удваивающий ввод символов при помощи @valentin-kudin [#23](https://github.com/Kolovatoff/lampa-desktop/pull/23) ([d92d848](https://github.com/Kolovatoff/lampa-desktop/commit/d92d84843551e0aecedc91f2bc5daa513acc3641))
+
 ## [1.8.0](https://github.com/Kolovatoff/lampa-desktop/compare/v1.7.0...v1.8.0) (2026-11-19)
 
 ### ✨ Новые возможности
