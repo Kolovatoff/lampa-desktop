@@ -8,6 +8,25 @@ function registerWindowHandlers(getMainWindow) {
     mainWindow.setFullScreen(!mainWindow.isFullScreen());
   });
 
+  // Получить текущий полноэкранный режим окна (boolean)
+  ipcMain.handle("get-window-fullscreen", () => {
+    const mainWindow = getMainWindow();
+    return mainWindow ? mainWindow.isFullScreen() : false;
+  });
+
+  // Установить полноэкранный режим окна (enabled: boolean)
+  ipcMain.handle("set-window-fullscreen", (event, enabled) => {
+    const mainWindow = getMainWindow();
+    if (!mainWindow) return false;
+
+    const next = Boolean(enabled);
+    if (mainWindow.isFullScreen() !== next) {
+      mainWindow.setFullScreen(next);
+    }
+
+    return mainWindow.isFullScreen();
+  });
+
   // Получить текущий режим полного экрана
   ipcMain.handle("get-fullscreen-mode", () => {
     return store.get("fullscreenMode", "last");
