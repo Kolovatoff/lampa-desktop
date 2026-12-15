@@ -10,12 +10,17 @@ All notable changes to this project will be documented in this file. See [commit
 
 ### ♻️ Рефакторинг
 
--  поиск и запуск Flatpak-плееров на Linux при помощи @valentin-kudin [#17](https://github.com/Kolovatoff/lampa-desktop/pull/21) ([a77311e](https://github.com/Kolovatoff/lampa-desktop/commit/a77311e23015f19d11befafd57a8a8f34d0b9032))
+-  поиск и запуск Flatpak-плееров на Linux при помощи @valentin-kudin [#21](https://github.com/Kolovatoff/lampa-desktop/pull/21) ([a77311e](https://github.com/Kolovatoff/lampa-desktop/commit/a77311e23015f19d11befafd57a8a8f34d0b9032))
 - **window:** переключение в полноэкранный режим с помощью F/Esc во всём приложении при помощи @IvanyukStas [#26](https://github.com/Kolovatoff/lampa-desktop/pull/26) ([f955aaa](https://github.com/Kolovatoff/lampa-desktop/commit/f955aaabfefa38336722b4b1a7b876852f334f3b))
 
 ### 🐛 Исправления
 
 - **linux:** отключен IM-модуль Steam, удваивающий ввод символов при помощи @valentin-kudin [#23](https://github.com/Kolovatoff/lampa-desktop/pull/23) ([d92d848](https://github.com/Kolovatoff/lampa-desktop/commit/d92d84843551e0aecedc91f2bc5daa513acc3641))
+
+### Новые участники
+
+- @valentin-kudin внёс свой первый вклад в [#21](https://github.com/Kolovatoff/lampa-desktop/pull/21)
+- @IvanyukStas внёс свой первый вклад в [#26](https://github.com/Kolovatoff/lampa-desktop/pull/26)
 
 ## [1.8.0](https://github.com/Kolovatoff/lampa-desktop/compare/v1.7.0...v1.8.0) (2026-11-19)
 
